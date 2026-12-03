@@ -7,6 +7,9 @@ permissions:
   contents: read
 jobs:
   capture:
+    strategy:
+      matrix:
+        view: [d0,d3,m0,m3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -28,17 +31,21 @@ jobs:
                 p=b.new_page(viewport=dict(width=W,height=H),device_scale_factor=1.5 if mode=='m' else 1,is_mobile=mode=='m',has_touch=mode=='m')
                 try:
                   p.add_init_script("const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>raf(t=>setTimeout(()=>fn(performance.now()),250))")
+                  p.on('pageerror',lambda e:print(str(e)[:180]))
+                  p.on('console',lambda e:print(e.text[:160]) if e.type=='error' else None)
                   p.goto(url,wait_until='domcontentloaded',timeout=45000)
-                  p.wait_for_timeout(24000 if i in [0,3] else 5000)
+                  p.wait_for_timeout(95000 if i in [0,3] else 5000)
                   from PIL import ImageGrab
                   ImageGrab.grab().save(f'shots/raw{mode}{i}.png')
+                  p.wait_for_timeout(55000)
+                  ImageGrab.grab().save(f'shots/late{mode}{i}.png')
                   Image.open(io.BytesIO(p.screenshot(timeout=8000))).save(f'shots/{mode}{i}.webp',quality=90)
                 except Exception as e: print(e)
                 p.close()
           PY
-          printf '%s\n' d0 d3 m0 m3 d2 | xargs -P2 -n1 timeout -k 2 55 xvfb-run -a -s "-screen 0 1500x1100x24" python -u capture.py || true
+          timeout -k 2 190 xvfb-run -a -s "-screen 0 1500x1100x24" python -u capture.py ${{ matrix.view }} || true
           ls shots
       - uses: actions/upload-artifact@v4
         with:
-          name: shots
+          name: shots-${{ matrix.view }}
           path: shots
