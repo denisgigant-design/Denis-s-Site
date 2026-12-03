@@ -334,6 +334,9 @@ document.addEventListener("securitypolicyviolation",function(e){if(/frame/.test(
  });
  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(paint)}},{passive:true});
  new ResizeObserver(measure).observe(stage);addEventListener('pageshow',measure);measure();
+ if(location.hash==='#wwwrap') addEventListener('load',()=>requestAnimationFrame(()=>{
+   measure();window.scrollTo({top:top(),behavior:'instant'});paint();
+ }),{once:true});
 })();
 
 // WebGL background: domain-warped liquid chrome with red veins, reacts to mouse + scroll

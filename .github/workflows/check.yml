@@ -33,7 +33,10 @@ jobs:
               p.screenshot(path=f'results/{W}-circle.jpg')
               for i in range(4):
                 a=cards.nth(i)
-                el=a if i==0 else p.locator('.ww-index button').nth(i)
+                p.locator('#wwwrap').evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+                p.wait_for_timeout(150)
+                if i==0:p.screenshot(path=f'results/{W}-circle.jpg')
+                el=a
                 el.tap(timeout=4000) if phone else el.click(timeout=4000)
                 p.wait_for_timeout(1100)
                 p.screenshot(path=f'results/{W}-{i}.jpg')
