@@ -53,3 +53,39 @@ main #price{position:relative;isolation:isolate;overflow:hidden;color:#f5efff;ba
 #price .grid>div p{color:#d4c6e5}
 main #price+ #about{padding-top:clamp(58px,7vw,100px)}
 @media(max-width:767px){main #price{padding-block:52px 60px}#price article{padding:24px}#price .grid>div{padding:14px}}
+
+/* Editorial full-viewport portfolio hero, adapted for Dennis. */
+main .adam-hero{height:100svh;min-height:570px;max-height:none;display:flex;flex-direction:column;position:relative;isolation:isolate;padding:clamp(16px,2.4vw,36px) clamp(18px,3vw,48px) 16px;overflow:hidden;background:radial-gradient(ellipse at 50% 54%,#321a47 0%,#150e20 35%,#08070b 68%,#0c0c0c 100%);font-family:Inter,Arial,sans-serif}
+.adam-pixel{font-family:basis33,monospace;font-weight:400}
+.adam-nav{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding-bottom:15px;border-bottom:1px solid #ffffff25}
+.adam-logo{font-size:clamp(23px,3.3vw,48px);font-weight:900;letter-spacing:-.095em;line-height:1;color:#e8e4ed}
+.adam-desktop-nav{display:flex;gap:clamp(14px,2.7vw,44px);align-items:center}
+.adam-nav a,.adam-mobile-nav a,.adam-bottom a,.adam-footer a{text-decoration:none}
+.adam-desktop-nav a,.adam-price-link{font-size:12px;letter-spacing:.11em;text-transform:uppercase}
+.adam-nav a:hover,.adam-bottom a:hover,.adam-footer a:hover{color:#c496ff}
+.adam-menu-toggle,.adam-mobile-nav{display:none}
+.adam-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:18px;position:relative;z-index:3}
+.adam-meta h2{font:400 clamp(14px,1.5vw,22px)/1.1 Inter,sans-serif;text-align:left;margin:0;color:#e9e3ed}
+.adam-meta .adam-name{display:block;font-size:clamp(18px,2.2vw,32px);line-height:1;color:#c5a5ef}
+.adam-meta h3{font-size:17px;line-height:1.1;margin:0 0 8px;color:#b29cce;text-align:left}
+.adam-meta p{font-size:12px;line-height:1.45;color:#d4cbdc;max-width:230px}
+.adam-meta .adam-small{margin-top:8px;font-size:14px;color:#a89bb8}
+.adam-center{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+.adam-halo{position:absolute;width:min(64vw,730px);aspect-ratio:1;border:1px solid #b475ff1c;border-radius:50%;box-shadow:0 0 80px #8b45d91c,inset 0 0 80px #8b45d91c;transform:scaleY(.75);pointer-events:none}
+main .adam-hero h1.adam-headline{position:absolute;top:50%;transform:translateY(-50%);margin:0;width:100%;text-align:center;white-space:nowrap;letter-spacing:-.085em;font:900 clamp(42px,11.3vw,190px)/.95 Inter,sans-serif;letter-spacing:-.085em;text-transform:uppercase;color:#bdb0cf;z-index:1;background:linear-gradient(180deg,#f1eafa,#776b8d);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+main .adam-hero .adam-avatar{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+main .adam-hero .adam-avatar>div{height:100%;width:min(50vw,470px);display:grid;place-items:center}
+.adam-avatar>div>div{height:100%;display:grid;place-items:center}
+main .adam-hero .adam-avatar .portrait{width:100%;height:100%;max-height:min(47svh,440px);object-fit:contain;filter:drop-shadow(0 10px 24px #08030e88)}
+.adam-bottom{position:relative;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;padding:12px 0}
+.adam-bottom-copy .adam-pixel{color:#c7a3ff;font-size:17px}
+.adam-bottom-copy p{font-size:12px;color:#d0c3dd}
+.adam-showreel{border:1px solid #a48bc3;border-radius:999px;padding:12px 20px;font-size:12px;letter-spacing:.08em;display:flex;gap:9px;align-items:center;background:#171023bb}
+.adam-price-link{justify-self:end;padding:12px 0;color:#d9b8ff}
+.adam-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff22;padding-top:12px;color:#aba1b8;font-size:11px}
+.adam-footer a{color:#cfadff}
+.dedicated-pricing{min-height:100svh;background:#08060c}
+.pricing-nav{display:flex;justify-content:space-between;padding:20px clamp(20px,5vw,70px);gap:20px;color:#e4ccff;position:relative;z-index:2;border-bottom:1px solid #a46bf133}
+main.dedicated-pricing #price{margin-top:0;border-radius:0}
+@media(max-width:767px){main .adam-hero{height:100svh;min-height:540px;padding:14px 18px 12px}.adam-desktop-nav{display:none}.adam-menu-toggle{display:block;padding:4px 8px;font-size:22px;line-height:1;color:#eee;background:transparent;border:0}.adam-mobile-nav{display:grid;position:absolute;z-index:9;right:18px;top:54px;width:min(220px,80vw);border:1px solid #8a56bb66;border-radius:14px;background:#140e20;padding:14px;gap:13px;font-size:14px}.adam-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.adam-meta>div:nth-child(even){text-align:right}.adam-meta>div:nth-child(even) h2,.adam-meta>div:nth-child(even) h3{text-align:right}.adam-meta>div:nth-child(even) p{margin-left:auto}.adam-meta h3{font-size:14px;margin-bottom:3px}.adam-meta p{font-size:10px}.adam-meta .adam-small{font-size:11px;margin-top:4px}.adam-halo{width:95vw}main .adam-hero h1.adam-headline{font-size:12vw;top:54%}main .adam-hero .adam-avatar>div{width:min(72vw,330px)}main .adam-hero .adam-avatar .portrait{max-height:min(37svh,290px)}.adam-bottom{grid-template-columns:1fr 1fr;gap:8px;padding:7px 0}.adam-bottom-copy{grid-column:1/-1}.adam-bottom-copy .adam-pixel{font-size:13px}.adam-bottom-copy p{font-size:10px}.adam-showreel{justify-self:start;padding:9px 12px;font-size:10px}.adam-price-link{font-size:10px;padding:9px 0}.adam-footer{font-size:9px;padding-top:8px}.adam-footer p:last-child{text-align:right}}
+@media(max-height:500px) and (min-width:768px){main .adam-hero{min-height:390px}.adam-meta p{font-size:10px}.adam-meta{margin-top:8px}.adam-meta .adam-small{font-size:11px}.adam-bottom{padding:5px 0}.adam-footer{padding-top:5px}}
