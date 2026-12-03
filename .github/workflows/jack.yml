@@ -1,0 +1,58 @@
+name: Jack preview
+on:
+  push:
+    paths: ['jack-src/**','.github/workflows/jack.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          cd jack-src
+          npm install
+          npm run build
+          pip install playwright requests
+          playwright install chromium --only-shell
+          python -m http.server 8000 -d dist >/dev/null 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import requests,concurrent.futures
+          with sync_playwright() as pw:
+            b=pw.chromium.launch()
+            for w,h in [(390,844),(1440,900)]:
+              p=b.new_page(viewport=dict(width=w,height=h),is_mobile=w<500)
+              p.goto('http://localhost:8000',wait_until='domcontentloaded')
+              p.wait_for_timeout(3500)
+              urls=p.evaluate('Array.from(new Set(Array.from(document.images,i=>i.src)))')
+              p.screenshot(path=f'{w}.jpg')
+              for sel in ['#about','.stage']:
+                p.locator(sel).first.evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+                p.wait_for_timeout(1700)
+                p.screenshot(path=f'{w}{sel[1:]}.jpg')
+              p.locator('.ghost').first.evaluate('e=>e.click()')
+              assert p.locator('dialog').is_visible()
+              p.close()
+          def check(url):
+            try:
+              with requests.get(url,stream=True,timeout=12) as r:return [r.status_code,r.headers.get('Content-Type'),url]
+            except:return [0,'error',url]
+          import json
+          json.dump(list(concurrent.futures.ThreadPoolExecutor(8).map(check,urls)),open('assets.json','w'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build
+          path: |
+            jack-src/dist
+            jack-src/*.jpg
+            jack-src/assets.json
+            jack-src/package-lock.json

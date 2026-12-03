@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base{
+ *{box-sizing:border-box;margin:0;padding:0}
+ html,body,#root,main{background:#0C0C0C;color:#D7E2EA;font-family:'Kanit',sans-serif}
+ html{scroll-behavior:smooth}
+ h2{@apply font-black uppercase leading-none tracking-tight text-center;font-size:clamp(3rem,12vw,160px)}
+ h3{@apply font-medium uppercase leading-tight;font-size:clamp(1rem,2.2vw,2.1rem)}
+}
+.hero-heading{background:linear-gradient(180deg,#646973 0%,#BBCCD7 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero{height:100svh;min-height:520px}
+.portrait{max-height:76svh}
+.intro{font-size:clamp(.75rem,1.4vw,1.5rem)}
+.contact{background:linear-gradient(123deg,#18011F 7%,#B600A8 37%,#7621B0 72%,#BE4C00 100%);box-shadow:0 4px 4px rgba(181,1,167,.25),4px 4px 12px #7721B1 inset;outline:2px solid white;outline-offset:-3px}
+:focus-visible,.contact:focus-visible{outline:3px solid #bc81ff;outline-offset:4px}
+.bio{font-size:clamp(1rem,2vw,1.35rem)}
+.panel{@apply rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32}
+.num{@apply font-black leading-none tracking-tight;font-size:clamp(3rem,10vw,140px)}
+.description{font-size:clamp(.85rem,1.6vw,1.25rem)}
+.card,.collage img{@apply rounded-[40px] sm:rounded-[50px] md:rounded-[60px]}
+.collage{display:grid;gap:12px;grid-template-columns:2fr 3fr;grid-template-rows:min(clamp(130px,16vw,230px),var(--a)) min(clamp(160px,22vw,340px),var(--b));--room:calc(100svh - 300px - clamp(3rem,10vw,140px));--a:calc(var(--room)*.42);--b:calc(var(--room)*.58)}
+.collage img{width:100%;height:100%;min-width:0;object-fit:cover}
+.collage img:last-child{grid-area:1/2/3/3}
+dialog[open]{margin:auto;display:flex;flex-direction:column;gap:16px;padding:20px;background:#0c0c0c;color:#d7e2ea;width:100vw;height:100dvh;max-width:none;max-height:none}
+dialog button{padding:12px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:1100px){#about{padding-block:260px 300px}.intro{max-width:23vw}}
+@media(max-width:639px){#about{padding-block:170px 210px}.intro{max-width:160px}.portrait{max-height:50svh}.meta{flex-wrap:wrap}.ghost{margin-left:auto;padding:8px 16px;font-size:12px}.collage{gap:8px}.stage{height:85svh}}
+@media(max-height:650px){.stage{position:relative;top:auto;height:auto;margin-bottom:30px}.card{top:auto!important}.collage{--room:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
