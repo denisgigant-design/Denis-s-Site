@@ -12,14 +12,14 @@ jobs:
     steps:
       - run: |
           pip install playwright pillow
-          playwright install chromium --only-shell
+          echo "Using Chrome on a virtual display"
           mkdir shots
           cat > capture.py <<'PY'
           from playwright.sync_api import sync_playwright
           from PIL import Image
           import io
           with sync_playwright() as pw:
-            b=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+            b=pw.chromium.launch(channel="chrome",headless=False,args=["--kiosk","--window-position=0,0",'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
             for i,url in enumerate(["https://denisgigant-design.github.io/Inspiring-parfumes-demo/","https://id-preview--6d8c8be9-ddb3-46af-9d47-ec7c207e3ad5.lovable.app/","https://denisgigant-design.github.io/Gregs-detail-/","https://denisgigant-design.github.io/Najwywo/"]):
               for mode,W,H in [('d',1280,800),('m',390,720)]:
                 import sys
@@ -27,13 +27,16 @@ jobs:
                 print(mode,i)
                 p=b.new_page(viewport=dict(width=W,height=H),device_scale_factor=1.5 if mode=='m' else 1,is_mobile=mode=='m',has_touch=mode=='m')
                 try:
+                  p.add_init_script("const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>raf(t=>setTimeout(()=>fn(performance.now()),250))")
                   p.goto(url,wait_until='domcontentloaded',timeout=45000)
-                  p.wait_for_timeout(16000 if i in [0,3] else 5000)
-                  Image.open(io.BytesIO(p.screenshot(timeout=35000))).save(f'shots/{mode}{i}.webp',quality=90)
+                  p.wait_for_timeout(24000 if i in [0,3] else 5000)
+                  from PIL import ImageGrab
+                  ImageGrab.grab().save(f'shots/raw{mode}{i}.png')
+                  Image.open(io.BytesIO(p.screenshot(timeout=8000))).save(f'shots/{mode}{i}.webp',quality=90)
                 except Exception as e: print(e)
                 p.close()
           PY
-          printf '%s\n' m1 m2 d1 d2 d0 d3 m0 m3 | xargs -P2 -n1 timeout -k 2 65 python -u capture.py || true
+          printf '%s\n' d0 d3 m0 m3 d2 | xargs -P2 -n1 timeout -k 2 55 xvfb-run -a -s "-screen 0 1500x1100x24" python -u capture.py || true
           ls shots
       - uses: actions/upload-artifact@v4
         with:
