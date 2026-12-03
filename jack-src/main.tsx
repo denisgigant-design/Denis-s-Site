@@ -1,8 +1,8 @@
-import React,{useRef,useEffect,useState,type ReactNode} from 'react'
+import React,{useRef,useEffect,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {motion,useScroll,useTransform,useReducedMotion,MotionConfig,type MotionValue} from 'framer-motion'
-import {X,ArrowLeft,ArrowRight} from 'lucide-react'
-import {icons,portrait,shots,gifs,services,projects,bio} from './data'
+import {ArrowUpRight} from 'lucide-react'
+import {icons,portrait,shots,links,gifs,services,projects,bio} from './data'
 import './style.css'
 
 const email='mailto:?subject=Project%20enquiry%20for%20Jack'
@@ -67,26 +67,21 @@ function ServicesSection(){return <section id="price" className="panel bg-white 
  <FadeIn as="h2" className="mb-16 sm:mb-20 md:mb-28">Services</FadeIn>
  <div className="max-w-5xl mx-auto divide-y divide-black/15">{services.map(([name,desc],i)=><FadeIn key={name} delay={i*.1} className="flex items-center gap-[6vw] py-8 sm:py-10 md:py-12"><b className="num min-w-[20%]">0{i+1}</b><div><h3>{name}</h3><p className="description font-light leading-relaxed max-w-2xl opacity-60">{desc}</p></div></FadeIn>)}</div>
  </section>}
-function LiveProjectButton({open}:{open:()=>void}){return <button onClick={open} className="ghost rounded-full border-2 border-current uppercase tracking-widest font-medium px-8 py-3 sm:px-10 sm:py-3.5 text-sm sm:text-base hover:bg-[#D7E2EA]/10 transition">Live Project</button>}
-function ProjectCard({i,p,open}:{i:number,p:MotionValue<number>,open:()=>void}){
+function LiveProjectButton({i}:{i:number}){return <a href={links[i]} target="_blank" rel="noopener noreferrer" aria-label={'Open '+projects[i]+' in a new tab'} className="ghost rounded-full border-2 border-current uppercase tracking-widest font-medium px-8 py-3 sm:px-10 sm:py-3.5 text-sm sm:text-base hover:bg-[#D7E2EA]/10 transition">Live Project <ArrowUpRight className="inline" size={16}/></a>}
+function ProjectCard({i,p}:{i:number,p:MotionValue<number>}){
  const scale=useTransform(p,[i/projects.length,1],[1,1-(projects.length-1-i)*.03]),reduce=useReducedMotion()
  return <div className="stage sticky top-24 md:top-32 h-[85vh]">
  <motion.article style={{scale:reduce?1:scale,top:i*28}} className="card relative origin-top border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 sm:p-6 md:p-8">
- <div className="meta flex items-center gap-3 md:gap-8 mb-4"><b className="num">0{i+1}</b><div className="mr-auto"><span className="uppercase tracking-widest text-xs sm:text-base opacity-60">{i===1?'Personal':'Client'}</span><h3>{projects[i]}</h3></div><LiveProjectButton open={open}/></div>
- <div className="collage">{shots.slice(i*3,i*3+3).map((src,j)=><img key={src} loading="lazy" src={src} alt={projects[i]+' view '+(j+1)}/>)}</div>
+ <div className="meta flex items-center gap-3 md:gap-8 mb-4"><b className="num">0{i+1}</b><div className="mr-auto"><span className="uppercase tracking-widest text-xs sm:text-base opacity-60">{['3D showroom','Car detailing','Barbershop'][i]}</span><h3>{projects[i]}</h3></div><LiveProjectButton i={i}/></div>
+ <a className="collage" href={links[i]} target="_blank" rel="noopener noreferrer">{shots[i].map((src,j)=><img key={src} loading="lazy" src={src} alt={projects[i]+' view '+(j+1)}/>)}</a>
  </motion.article></div>
 }
 function ProjectsSection(){
- const stack=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),[idx,set]=useState(0)
+ const stack=useRef<HTMLDivElement>(null)
  const {scrollYProgress}=useScroll({target:stack,offset:['start start','end end']})
- function step(d:number){set(v=>v-v%3+(v%3+d+3)%3)}
  return <section id="projects" className="panel relative z-10 bg-[#0C0C0C] -mt-10 sm:-mt-12 md:-mt-14">
  <FadeIn as="h2" className="hero-heading mb-16">Project</FadeIn>
- <div ref={stack} className="max-w-[1440px] mx-auto">{projects.map((n,i)=><ProjectCard key={n} i={i} p={scrollYProgress} open={()=>{set(i*3);dialog.current!.showModal()}}/>)}</div>
- <dialog ref={dialog} aria-label="Project gallery" onKeyDown={e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}}>
- <div className="flex items-center justify-between"><h3>{projects[Math.floor(idx/3)]}</h3><button aria-label="Close" onClick={()=>dialog.current!.close()}><X/></button></div>
- <img src={shots[idx]} alt={'Project view '+(idx%3+1)} className="w-full min-h-0 flex-1 object-contain"/>
- <div className="flex justify-center items-center gap-5"><button aria-label="Previous" onClick={()=>step(-1)}><ArrowLeft/></button>{idx%3+1} / 3<button aria-label="Next" onClick={()=>step(1)}><ArrowRight/></button></div>
- </dialog></section>
+ <div ref={stack} className="max-w-[1440px] mx-auto">{projects.map((n,i)=><ProjectCard key={n} i={i} p={scrollYProgress}/>)}</div>
+</section>
 }
 createRoot(document.getElementById('root')!).render(<MotionConfig reducedMotion="user"><main style={{overflowX:'clip'}}><HeroSection/><MarqueeSection/><AboutSection/><ServicesSection/><ProjectsSection/></main></MotionConfig>)
