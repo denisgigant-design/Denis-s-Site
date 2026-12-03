@@ -1,4 +1,4 @@
-name: Jack preview
+name: Dennis portfolio
 on:
   push:
     paths: ['jack-src/**','.github/workflows/jack.yml']
@@ -31,13 +31,15 @@ jobs:
               p=b.new_page(viewport=dict(width=w,height=h),is_mobile=w<500)
               p.goto('http://localhost:8000',wait_until='domcontentloaded')
               p.wait_for_timeout(3500)
+              assert p.locator('h1').evaluate("e=>e.scrollWidth<=e.clientWidth+2")
               urls=p.evaluate('Array.from(new Set(Array.from(document.images,i=>i.src)))')
               p.screenshot(path=f'{w}.jpg')
-              for sel in ['#about','.stage']:
+              for sel in ['#hwf','#price','.stage']:
                 p.locator(sel).first.evaluate("e=>e.scrollIntoView({behavior:'instant'})")
                 p.wait_for_timeout(1700)
                 p.screenshot(path=f'{w}{sel[1:]}.jpg')
-              assert p.locator('.ghost').evaluate_all('els=>els.map(a=>a.href)')==["https://denisgigant-design.github.io/Najwywo/","https://denisgigant-design.github.io/Gregs-detail-/","https://id-preview--6d8c8be9-ddb3-46af-9d47-ec7c207e3ad5.lovable.app/"]
+              assert p.locator('.ghost').evaluate_all('els=>els.map(a=>a.href)')==["https://denisgigant-design.github.io/Najwywo/","https://denisgigant-design.github.io/Gregs-detail-/","https://id-preview--6d8c8be9-ddb3-46af-9d47-ec7c207e3ad5.lovable.app/","https://denisgigant-design.github.io/Inspiring-parfumes-demo/"]
+              assert p.locator('.contact').first.get_attribute('href')=='https://wa.me/353857775684'
               for link in p.locator('.ghost').all():
                 with p.expect_popup(timeout=30000) as pop: link.evaluate('a=>a.click()')
                 tab=pop.value

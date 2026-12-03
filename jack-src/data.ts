@@ -1,14 +1,15 @@
-const fig='https://shrug-person-78902957.figma.site/_components/v2/'
-export const portrait=fig+'d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png'
-export const icons=['moon_icon.11395d36','p59_1.4659672e','lego_icon-1.703bb594','Group_134-1.2e04f3ce'].map(x=>fig+'ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/'+x+'.png')
-export const gifs='space-voyage:eECLH3Yc codenest:Cgppc2qV vex-ventures:BczMFIiw stellar-ai-v2:DjvxjG3C asme:B_nGDnTP transform-data:Cx5OU29N vitara:Cjz2QYyU terra:BFjrCr7T skyelite:DHaZIgUv aethera:DknSlcTa designpro:D8c5_een stellar-ai:D3HL6bw1 xportfolio:D4A8maiC orbit-web3:BXt4OttD nexora:cx5HmUgo evr-ventures:DZxeVFEX planet-orbit:DWAP8Z1P new-era:CocuDUm9 wealth:B70idl_u luminex:CxOP7ce6 celestia:0yO3jXO8'.split(' ').map(x=>'https://motionsites.ai/assets/hero-'+x.replace(':','-preview-')+'.gif')
-export const links=["https://denisgigant-design.github.io/Najwywo/","https://denisgigant-design.github.io/Gregs-detail-/","https://id-preview--6d8c8be9-ddb3-46af-9d47-ec7c207e3ad5.lovable.app/"]
-export const shots=[3,2,1].map(i=>['d','m'].map(mode=>'https://denisgigant-design.github.io/Denis-s-Site/'+mode+i+'.webp'))
-export const services=[
-['3D Modeling','Creation of detailed objects, characters, or environments tailored to specific client needs, ideal for games, products, and visualizations.'],
-['Rendering','High-quality, photorealistic renders that showcase designs with custom lighting, textures, and materials to bring concepts to life.'],
-['Motion Design','Dynamic animations and motion graphics that add energy and storytelling to brands, products, and digital experiences.'],
-['Branding','Crafting cohesive visual identities -- from logos to full brand systems -- that communicate a clear and memorable presence.'],
-['Web Design','Designing clean, modern, and conversion-focused websites with attention to layout, typography, and user experience.']]
-export const projects=['Unveiled Finest','GG Auto Detail','Malik’s Barbers']
-export const bio="With more than five years of experience in design, i focus on branding, web design, and user experience, i truly enjoy working with businesses that aim to stand out and present their best image. Let's build something incredible together!"
+export const portrait='./dennis.webp'
+export const links=["https://denisgigant-design.github.io/Najwywo/","https://denisgigant-design.github.io/Gregs-detail-/","https://id-preview--6d8c8be9-ddb3-46af-9d47-ec7c207e3ad5.lovable.app/","https://denisgigant-design.github.io/Inspiring-parfumes-demo/"]
+export const projects=['Unveiled Finest','GG Auto Detail','Malik’s Barbers','Inspired Parfums']
+export const shots=[3,2,1,0].map(i=>['d','m'].map(mode=>'https://denisgigant-design.github.io/Denis-s-Site/'+mode+i+'.webp'))
+export const bio="I’m Dennis, the designer behind VANTA Studio in Dublin. I build mobile-first websites for Irish businesses, from barbershop bookings to interactive 3D showrooms. I handle the design, search setup and launch, and can look after your site as your business grows."
+export const services=[["Custom web design","Hand-built, mobile-first sites with your brand baked in."],["SEO","Technical setup, on-page work and local SEO for Irish searches."],["Booking systems","Let customers book online, 24/7, straight to your calendar."],["Hosting & care","Fast hosting, backups, security and updates on a flat monthly fee."]]
+export const TIERS=[
+{n:"Starter",p:750,d:"Up to 3 pages · brochure site",f:["Custom responsive design","Up to 3 pages","Contact form","Basic on-page SEO","Handover guide"]},
+{n:"Business",p:1500,d:"Up to 8 pages",pop:1,care:24,f:["Everything in Starter","Up to 8 pages","Full SEO setup & Google Business Profile","Online booking system","Analytics tracking","Fast hosting setup"]},
+{n:"Pro",p:2500,d:"Up to 15 pages · custom features",care:50,f:["Everything in Business","Up to 15 pages","Advanced booking / payments","Keyword research & SEO plan","Custom animations / 3D","Speed optimisation","60 days post-launch support"]}];
+export const CARE=[
+{n:"Care",p:24,f:"For Business sites: hosting, SSL, backups, security updates"},
+{n:"Care Plus",p:50,f:"For Pro sites: Care plus monthly edits, uptime monitoring and SEO check-ups"}];
+export const STEPS=[["Discover","A quick call and brief: goals, audience, competitors."],["Design","Homepage mockup first. You approve before I build."],["Build","Fast, responsive, SEO-ready, tested on real devices."],["Launch","Go live, then keep it healthy with a care plan."]];
+export const PROMO={on:true,label:"Black Friday Extended",pct:20,ends:"2026-12-15T23:59:59"};
