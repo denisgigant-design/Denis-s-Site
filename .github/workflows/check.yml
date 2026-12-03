@@ -1,0 +1,52 @@
+name: Check portfolio
+on:
+  push:
+    paths: ['.github/workflows/check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install playwright
+          playwright install --with-deps webkit chromium --only-shell
+          python -m http.server 8000 &
+          mkdir results
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+            for browser,W,H in [(pw.chromium.launch(),1440,900),(pw.webkit.launch(),390,844)]:
+              phone=W<700
+              p=browser.new_page(viewport=dict(width=W,height=H),is_mobile=phone,has_touch=phone)
+              p.route('https://**',lambda r:r.abort())
+              p.add_init_script("const get=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(t,...args){return /webgl/.test(t)?null:get.call(this,t,...args)}")
+              p.goto('http://localhost:8000/#wwwrap')
+              p.wait_for_timeout(1300)
+              cards=p.locator('.ww-card')
+              assert cards.count()==4
+              p.screenshot(path=f'results/{W}-circle.jpg')
+              for i in range(4):
+                a=cards.nth(i)
+                el=a if i==0 else p.locator('.ww-index button').nth(i)
+                el.tap(timeout=4000) if phone else el.click(timeout=4000)
+                p.wait_for_timeout(1100)
+                p.screenshot(path=f'results/{W}-{i}.jpg')
+                assert a.locator('img').evaluate("e=>e.naturalWidth>0 && e.currentSrc.split('/').pop()")==('m' if phone else 'd')+str(i)+'.webp'
+                assert a.bounding_box()['width']>W*.45
+                assert a.get_attribute('aria-label').startswith('Visit')
+                with p.expect_popup(timeout=8000) as pop:
+                  a.tap() if phone else a.click()
+                pop.value.close()
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results
