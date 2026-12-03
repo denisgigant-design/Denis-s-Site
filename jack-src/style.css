@@ -40,3 +40,5 @@
 #about{padding-block:100px;min-height:85svh}
 .reels a{width:420px;flex:none}
 @media(max-width:639px){.hero .portrait{max-height:50svh}.hero h1{margin-top:5svh}.hero{background-size:150% 100%;background-position:center}}
+
+@media(prefers-reduced-motion:no-preference){.reels>div{animation:pan 48s linear infinite}.reels>div:first-child{animation-direction:reverse}.reels:hover>div{animation-play-state:paused}@keyframes pan{to{translate:-1728px 0}}}
