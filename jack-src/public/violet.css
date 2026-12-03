@@ -1,0 +1,38 @@
+
+main .hero{height:min(100svh,880px);background:radial-gradient(ellipse 48% 44% at 50% 55%,#332442 0%,#1b1624 53%,#0c0c0c 100%)}
+main #hwf{margin:0 auto;background:radial-gradient(ellipse 50% 50%,#20152c,transparent 98%)}
+#hwf canvas{-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+main .reels{padding-bottom:0}
+main #about{min-height:0;padding-block:clamp(52px,7vw,100px);background:radial-gradient(ellipse 50% 49%,#1c1525,transparent)}
+#about>div{width:min(100%,1280px);gap:clamp(32px,4vw,56px)}
+#about>div>div{gap:clamp(26px,3vw,44px)}
+#about h2{font-size:clamp(32px,10vw,138px)}
+#about>div::before,#about>div::after,#about>div>div::before,#about>div>div::after{
+ content:"";position:absolute;width:min(13vw,156px);aspect-ratio:1;pointer-events:none;background:url(./chrome.webp) 0 0 / 200% 200% no-repeat;
+}
+#about>div::before{left:0;top:-1vw}
+#about>div::after{right:0;top:-1vw;background-position:100% 0}
+#about>div>div::before{left:4%;bottom:-2vw;background-position:0 100%}
+#about>div>div::after{right:4%;bottom:-2vw;background-position:100% 100%}
+main .panel{padding-block:clamp(48px,6vw,88px)}
+.panel h2{margin-bottom:clamp(28px,4vw,56px)}
+#services .divide-y>div{padding-block:clamp(22px,2.6vw,38px)}
+#projects .stage{height:auto;padding-bottom:clamp(36px,5vh,64px)}
+#projects .stage:last-child{padding-bottom:72px}
+@media(max-width:920px){
+ #about>div::before,#about>div::after,#about>div>div::before,#about>div>div::after{width:clamp(42px,14vw,84px)}
+ #about>div::before,#about>div::after{top:-10px}
+ #about>div>div::before,#about>div>div::after{bottom:-14px}
+}
+@media(max-width:639px){
+ main .hero{height:min(92svh,680px);background-size:150% 100%;background-position:center}
+ main .hero h1{margin-top:2svh}
+ main .hero .portrait{max-height:min(50svh,350px)}
+ main .hero>.absolute{width:min(86vw,340px)}
+ #about>div>div::before{left:2%}#about>div>div::after{right:2%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #about>div::before,#about>div>div::after{animation:bob 5s ease-in-out infinite alternate}
+ #about>div::after,#about>div>div::before{animation:bob 5s ease-in-out infinite alternate-reverse}
+ @keyframes bob{from{transform:translateY(-4px) rotate(-4deg)}to{transform:translateY(4px) rotate(4deg)}}
+}

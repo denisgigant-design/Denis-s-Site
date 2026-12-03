@@ -1,7 +1,7 @@
 
 (function(){
 var root=document.getElementById('hwf'),cv=root.querySelector('canvas'),ctx=cv.getContext('2d');
-var BG='#050507',INK=[211,214,222],WARM=[255,31,53],INKS='rgb(211,214,222)',GAP=6,RAD=80,CROP=.2,GRAIN=.5,WORD='vanta',FW=700;
+var BG='#050507',INK=[211,214,222],WARM=[165,68,245],INKS='rgb(211,214,222)',GAP=6,RAD=80,CROP=.2,GRAIN=.5,WORD='vanta',FW=700;
 var FF='"Space Grotesk","Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif';
 var reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var w=0,h=0,dpr=1,px=-1e5,py=-1e5,raf=0,vis=true,awake=true,ring={x:0,y:0,t:-1},dots=new Float32Array(0),n=0,tile=null;
