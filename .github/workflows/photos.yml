@@ -1,0 +1,35 @@
+name: Portfolio photography
+on:
+  push:
+    paths: ['.github/workflows/photos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          pip install playwright pillow
+          mkdir shots
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import io
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(channel="chrome",args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+            for i,url in enumerate(["https://denisgigant-design.github.io/Inspiring-parfumes-demo/","https://id-preview--6d8c8be9-ddb3-46af-9d47-ec7c207e3ad5.lovable.app/","https://denisgigant-design.github.io/Gregs-detail-/","https://denisgigant-design.github.io/Najwywo/"]):
+              for mode,W,H in [('d',1280,800),('m',390,720)]:
+                p=b.new_page(viewport=dict(width=W,height=H),device_scale_factor=2 if mode=='m' else 1,is_mobile=mode=='m',has_touch=mode=='m')
+                try:
+                  p.goto(url,wait_until='load',timeout=45000)
+                  p.wait_for_timeout(16000 if i in [0,3] else 5000)
+                  Image.open(io.BytesIO(p.screenshot(timeout=35000))).save(f'shots/{mode}{i}.webp',quality=90)
+                except Exception as e: print(e)
+                p.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
