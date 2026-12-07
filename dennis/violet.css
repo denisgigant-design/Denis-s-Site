@@ -44,3 +44,8 @@ main #price{position:relative;isolation:isolate;overflow:hidden;color:#f5efff;ba
 #price>.max-w-6xl{position:relative;z-index:1}
 #price article{color:#0c0c0c}
 #price article.text-white{color:#fff}
+
+/* Liffey One: preserve both complete responsive website screenshots at every width. */
+#projects .liffey-collage{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);grid-template-rows:auto;gap:clamp(8px,2vw,24px);align-items:center;justify-items:center}
+#projects .liffey-collage img:first-child,#projects .liffey-collage img:last-child{display:block;grid-area:auto;min-width:0;width:100%;height:auto;max-width:100%;max-height:68svh;object-fit:contain;object-position:center;border-radius:clamp(7px,1.3vw,18px)}
+@media(max-width:639px){#projects .liffey-collage{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:8px}#projects .liffey-collage img:first-child,#projects .liffey-collage img:last-child{max-height:none}}
