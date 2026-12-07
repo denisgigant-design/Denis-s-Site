@@ -32,7 +32,16 @@ jobs:
             await page.locator('#features').waitFor({timeout:15000});
             assert.equal(await page.locator('.vx-card').count(),2);
             assert.equal(await page.locator('#projects .card').count(),6);
-            await page.locator('.vx-country button').nth(1).click();
+            assert.equal(await page.locator('.vx-project-filter button').count(),2);
+            assert.ok(await page.evaluate(()=>Boolean(document.querySelector('#features').compareDocumentPosition(document.querySelector('#projects')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+            await page.locator('.vx-project-filter button').nth(1).click();
+            await page.locator('.vx-project-empty').waitFor();
+            assert.equal(await page.locator('#projects .card').count(),0);
+            assert.equal(await page.locator('html').getAttribute('lang'),'en-IE');
+            await page.locator('.vx-project-filter button').first().click();
+            await page.locator('#projects .card').first().waitFor();
+            assert.equal(await page.locator('#projects .card').count(),6);
+            await page.locator('.vx-language-top button').nth(1).click();
             assert.equal(await page.locator('html').getAttribute('lang'),'pl');
             assert.equal(await page.locator('#features .vx-card h3').first().textContent(),'Projektowanie mobile-first');
             assert.equal(await page.locator('#price h2').textContent(),'Cennik');
@@ -40,7 +49,7 @@ jobs:
             await page.reload({waitUntil:'domcontentloaded'});
             await page.locator('#features').waitFor({timeout:15000});
             assert.equal(await page.locator('html').getAttribute('lang'),'pl');
-            await page.locator('.vx-country button').first().click();
+            await page.locator('.vx-language-top button').first().click();
             assert.equal(await page.locator('#features .vx-card h3').first().textContent(),'Mobile-first design');
             await page.locator('#features').scrollIntoViewIfNeeded();
             assert.ok(await page.locator('.vx-card').first().isVisible());
