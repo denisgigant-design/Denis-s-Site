@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - run: node --check dennis/assets/index-BuQyFqCx.js
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium --only-shell
       - name: Check both layouts and locale switch
         run: |
           python3 -m http.server 8765 >/tmp/vanta-http.log 2>&1 &
@@ -26,8 +26,10 @@ jobs:
           const browser=await chromium.launch();
           for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
             const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+            page.on('pageerror',err=>console.error('BROWSER ERROR:',err.stack));
+            page.on('console',msg=>{if(msg.type()==='error')console.error('BROWSER CONSOLE:',msg.text())});
             await page.goto('http://127.0.0.1:8765/dennis/',{waitUntil:'domcontentloaded'});
-            await page.locator('#features').waitFor();
+            await page.locator('#features').waitFor({timeout:15000});
             assert.equal(await page.locator('.vx-card').count(),2);
             assert.equal(await page.locator('#projects .card').count(),6);
             await page.locator('.vx-country button').nth(1).click();
@@ -36,7 +38,7 @@ jobs:
             assert.equal(await page.locator('#price h2').textContent(),'Cennik');
             assert.match(await page.locator('.vx-wa').getAttribute('href'),/wa\.me\/353857775684/);
             await page.reload({waitUntil:'domcontentloaded'});
-            await page.locator('#features').waitFor();
+            await page.locator('#features').waitFor({timeout:15000});
             assert.equal(await page.locator('html').getAttribute('lang'),'pl');
             await page.locator('.vx-country button').first().click();
             assert.equal(await page.locator('#features .vx-card h3').first().textContent(),'Mobile-first design');
