@@ -97,3 +97,24 @@ html[lang=pl] .hero h1{font-size:min(11.9vw,21svh)}
 main>footer{padding-bottom:115px!important}
 @media(max-width:639px){.vx-grid{grid-template-columns:1fr;gap:14px}.vx-card{border-radius:22px;padding:27px}.vx-art{height:202px}.vx-heading h2{font-size:38px}.vx-wa{width:52px;height:52px;right:17px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}.vx-wa svg{width:31px;height:31px}.vx-country{left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}.vx-country button{padding:7px 9px}.vx-features{padding-bottom:48px}}
 @media(prefers-reduced-motion:reduce){.vx-features *,.vx-ring{animation:none!important;transition:none!important}.vx-ring{opacity:.3;transform:scale(1.15)}.vx-ring-two{transform:scale(1.3)}}
+
+/* Language and portfolio market are intentionally independent. */
+.vx-language-top{position:relative;z-index:25;align-self:flex-end;display:flex;align-items:center;gap:3px;margin:12px clamp(24px,3vw,40px) 0;padding:3px;border:1px solid #ffffff24;background:#18141fd9;border-radius:100px;flex-shrink:0}
+.vx-language-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#a49aaa;padding:0 6px 0 9px}
+.vx-language-top button{font:500 11px Kanit,sans-serif;letter-spacing:.05em;padding:5px 10px;color:#b8aebf;border:1px solid transparent;border-radius:100px;background:none;cursor:pointer}
+.vx-language-top button.vx-selected{background:#b08af227;color:white;border-color:#caaaff55}
+.hero .vx-language-top+nav{padding-top:10px}
+.vx-project-panel{margin-top:0!important;padding-top:clamp(38px,6vw,82px)}
+.vx-project-title{margin-bottom:20px!important}
+.vx-project-filter-wrap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 18px;margin:0 auto clamp(28px,5vw,60px)}
+.vx-project-filter-label{color:#aca5b5;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.vx-project-filter{display:flex;align-items:center;gap:5px;border:1px solid #ffffff22;padding:5px;border-radius:100px;background:#17141e}
+.vx-project-filter button{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 16px;border:1px solid transparent;border-radius:100px;color:#bcb3c7;font:500 14px Kanit,sans-serif;cursor:pointer;background:none}
+.vx-project-filter button.vx-selected{background:#a575f025;color:#fff;border-color:#c3a3f744}
+.vx-project-filter small{font-size:11px;color:#c5b0e8;min-width:16px;text-align:center}
+.vx-project-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:290px;padding:32px 18px;border:1px solid #ffffff1a;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#6e35ac23,transparent 65%),#15131c}
+.vx-project-empty .vx-flag{width:37px;height:24px}
+.vx-project-empty h3{font-size:clamp(25px,4vw,36px);line-height:1.15;font-weight:500}
+.vx-project-empty p{color:#b4adbd;font-size:16px}
+.vx-project-empty button{color:#d1b3ff;border:1px solid #9d78d966;border-radius:100px;padding:9px 18px;margin-top:8px;cursor:pointer}
+@media(max-width:639px){.vx-language-top{margin:8px 20px 0}.vx-language-top button{padding:3px 9px}.hero .vx-language-top+nav{padding-top:8px}.vx-project-filter-wrap{gap:9px;flex-direction:column}.vx-project-filter button{padding:8px 12px}.vx-project-panel{padding-top:34px}}
