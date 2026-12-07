@@ -1,0 +1,46 @@
+name: Capture Liffey One portfolio screenshots
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/liffey-previews.yml'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright sharp
+      - run: npx playwright install --with-deps chromium
+      - name: Capture actual desktop and mobile website UI
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import sharp from 'sharp';
+          const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          for (const [name,width,height,mobile] of [['desktop',1440,900,false],['mobile',430,932,true]]) {
+            const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+            const page=await context.newPage();
+            const response=await page.goto('https://denisgigant-design.github.io/Liffey-one/',{waitUntil:'domcontentloaded',timeout:90000});
+            if(!response?.ok()) throw Error('Website unavailable: '+response?.status());
+            await page.locator('.tour-logo').waitFor({state:'visible'});
+            await page.locator('.tour-copy h1').waitFor({state:'visible'});
+            await page.evaluate(async()=>{await document.fonts.ready; await Promise.all([...document.querySelectorAll('#tour-poster')].map(i=>i.decode()))});
+            await page.waitForTimeout(1400);
+            const png=await page.screenshot({animations:'disabled'});
+            await sharp(png).webp({quality:90}).toFile('dennis/liffey-'+name+'.webp');
+            await context.close();
+          }
+          await browser.close();
+          JS
+      - name: Commit screenshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dennis/liffey-desktop.webp dennis/liffey-mobile.webp
+          git diff --cached --quiet || git commit -m 'Capture Liffey One desktop and mobile website UI'
+          git push
