@@ -1,0 +1,48 @@
+name: Portfolio UI smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/portfolio-ui-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check dennis/assets/index-BuQyFqCx.js
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Check both layouts and locale switch
+        run: |
+          python3 -m http.server 8765 >/tmp/vanta-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+            const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+            await page.goto('http://127.0.0.1:8765/dennis/',{waitUntil:'domcontentloaded'});
+            await page.locator('#features').waitFor();
+            assert.equal(await page.locator('.vx-card').count(),2);
+            assert.equal(await page.locator('#projects .card').count(),6);
+            await page.locator('.vx-country button').nth(1).click();
+            assert.equal(await page.locator('html').getAttribute('lang'),'pl');
+            assert.equal(await page.locator('#features .vx-card h3').first().textContent(),'Projektowanie mobile-first');
+            assert.equal(await page.locator('#price h2').textContent(),'Cennik');
+            assert.match(await page.locator('.vx-wa').getAttribute('href'),/wa\.me\/353857775684/);
+            await page.reload({waitUntil:'domcontentloaded'});
+            await page.locator('#features').waitFor();
+            assert.equal(await page.locator('html').getAttribute('lang'),'pl');
+            await page.locator('.vx-country button').first().click();
+            assert.equal(await page.locator('#features .vx-card h3').first().textContent(),'Mobile-first design');
+            await page.locator('#features').scrollIntoViewIfNeeded();
+            assert.ok(await page.locator('.vx-card').first().isVisible());
+            await page.close();
+          }
+          await browser.close();
+          JS
