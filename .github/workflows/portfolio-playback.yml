@@ -1,0 +1,50 @@
+name: Portfolio playback checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'dennis/assets/index-BuQyFqCx.js'
+      - '.github/workflows/portfolio-playback.yml'
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check dennis/assets/index-BuQyFqCx.js && npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Verify stationary-scroll playback on both layouts
+        run: |
+          python3 -m http.server 8765 >/tmp/vanta-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+            const page=await browser.newPage({viewport,reducedMotion:'no-preference'});
+            await page.goto('http://127.0.0.1:8765/dennis/',{waitUntil:'domcontentloaded'});
+            await page.locator('.reels').scrollIntoViewIfNeeded();
+            const track=page.locator('.vx-reel-track').first();
+            await page.waitForFunction(()=>getComputedStyle(document.querySelector('.vx-reel-track')).animationPlayState==='running');
+            const before=await track.evaluate(e=>getComputedStyle(e).transform);
+            await page.waitForTimeout(1000);
+            assert.notEqual(await track.evaluate(e=>getComputedStyle(e).transform),before);
+            const cards=page.locator('#projects .card');
+            assert.equal(await cards.count(),7);
+            for(let i=0;i<7;i++){
+              const card=cards.nth(i);
+              await card.scrollIntoViewIfNeeded();
+              const selector=viewport.width<640?'.vx-mobile-preview':'.vx-desktop-preview';
+              await card.locator(selector).scrollIntoViewIfNeeded();
+              await page.waitForFunction(({i,selector})=>{const v=document.querySelectorAll('#projects .card')[i]?.querySelector(selector+' video');return v&&v.currentTime>0&&!v.paused},{i,selector},{timeout:20000});
+              const rate=await card.locator(selector+' video').evaluate(v=>v.playbackRate);
+              assert.ok(rate<=1&&rate>=.5);
+            }
+            await page.close();
+          }
+          await browser.close();
+          JS

@@ -10,12 +10,12 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 7
       matrix:
-        project: [4, 5, 6, 0, 3, 1, 2]
+        project: [1, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
         with:
           name: mobile-reel-${{ matrix.project }}
           path: |
-            dennis/reel${{ matrix.project }}-mobile.mp4
+            dennis/reel${{ matrix.project }}-mobile-calm.mp4
           if-no-files-found: error
       - name: Publish this verified video independently
         env:
@@ -42,9 +42,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "dennis/reel${PROJECT}-mobile.mp4"
+          git add "dennis/reel${PROJECT}-mobile-calm.mp4"
           git diff --cached --quiet && exit 0
-          git commit -m "Publish verified 30fps mobile walkthrough $PROJECT"
+          git commit -m "Publish verified slower native 30fps mobile walkthrough $PROJECT"
           for attempt in 1 2 3 4 5 6 7 8; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep $((attempt * 2))

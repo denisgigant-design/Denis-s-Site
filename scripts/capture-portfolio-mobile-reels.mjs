@@ -39,18 +39,20 @@ const clamp=(v)=>Math.max(0,Math.min(1,v));
 const ease=t=>t*t*(3-2*t);
 try {
  const {page,ctx}=await open(390,844,true,1);
+ const session=await ctx.newCDPSession(page);
  const span=await page.evaluate(type=>{
   if(type==='coffee')return document.querySelector('.journey').offsetHeight-document.querySelector('.stage').offsetHeight;
   if(type==='liffey')return document.querySelector('#track').offsetHeight-innerHeight;
-  if(type==='clothes')return document.querySelector('#railJourney').offsetHeight-document.querySelector('#showroom').offsetHeight;
+  if(type==='clothes')return window.MaisonJoinedMetrics?.()?.distance || Math.max(1,document.querySelector('#railJourney').offsetHeight-document.querySelector('#showroom').offsetHeight);
   return Math.max(0,document.documentElement.scrollHeight-innerHeight);
  },site.type);
- const frames=180, fps=30, hashes=new Set();
+ const frames=360, fps=30, hashes=new Set();
  const actualStates=new Set();
  const perfumes=site.type==='perfume';
  if(!perfumes)assert.ok(span>0,'Missing scroll journey');
  async function capture(i){
-  const png=await page.screenshot({timeout:60000});
+  const shot=await session.send('Page.captureScreenshot',{format:'jpeg',quality:90,fromSurface:true,captureBeyondViewport:false});
+  const png=Buffer.from(shot.data,'base64');
   const small=await sharp(png).resize(390,844,{fit:'contain',background:'#0c0c0c'}).png().toBuffer();
   hashes.add(createHash('sha256').update(small).digest('hex'));
   await sharp(small).toFile(dir+'/frame-'+String(i).padStart(3,'0')+'.png');
@@ -58,15 +60,15 @@ try {
  for(let i=0;i<frames;i++){
   const p=ease(clamp((i-6)/(frames-13)));
   if(perfumes){
-   if(i===12||i===90){
-    const j=i===12?0:Math.min(2,await page.locator('.gallery-bay').count()-1);
+   if(i===24||i===180){
+    const j=i===24?0:Math.min(2,await page.locator('.gallery-bay').count()-1);
     await page.locator('.gallery-bay').nth(j).evaluate(el=>el.click());
    }
-   if(i===70||i===147)await page.locator('button[aria-label="Back to the collection"]').first().evaluate(el=>el.click()).catch(()=>{});
+   if(i===140||i===294)await page.locator('button[aria-label="Back to the collection"]').first().evaluate(el=>el.click()).catch(()=>{});
    if(i%12===0)actualStates.add(await page.locator('#stage').getAttribute('data-state'));
    await page.waitForTimeout(75);
   } else {
-   const y=site.type==='coffee'?(p<.78?span*p/.78:span+(p-.78)/.22*844*1.35):span*p;
+   const y=site.type==='clothes'?await page.evaluate(p=>{const m=window.MaisonJoinedMetrics?.();return m?m.start+m.distance*p:document.querySelector('#railJourney').offsetTop+p*1000},p):site.type==='coffee'?(p<.78?span*p/.78:span+(p-.78)/.22*844*1.35):span*p;
    await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),Math.round(y));
    await page.waitForTimeout(site.type==='liffey'||site.type==='coffee'?130:75);
    if(site.type==='clothes'&&i%8===0)actualStates.add(await page.locator('#railName').textContent());
@@ -77,7 +79,7 @@ try {
  }
  assert.ok(hashes.size>=30,'Too few distinct screenshots: '+hashes.size);
  if(['coffee','liffey','clothes','perfume'].includes(site.type))assert.ok(actualStates.size>=2,'Scene did not change: '+JSON.stringify([...actualStates]));
- const output='dennis/reel'+site.index+'-mobile.mp4';
+ const output='dennis/reel'+site.index+'-mobile-calm.mp4';
  execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i',dir+'/frame-%03d.png','-an','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart',output]);
  const meta=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=nb_frames,avg_frame_rate,width,height','-of','json',output],{encoding:'utf8'}));
  assert.equal(Number(meta.streams[0].nb_frames),frames);

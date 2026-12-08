@@ -1,0 +1,46 @@
+name: Produce slower smooth portfolio videos
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/portfolio-calm-reels.yml'
+permissions:
+  contents: write
+jobs:
+  retime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [0,1,2,3,4,5,6]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Slow to approximately 13 seconds with motion-interpolated 30fps
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          set -e
+          cd dennis
+          desktop="reel${PROJECT}"
+          if [ "$PROJECT" = 0 ] || [ "$PROJECT" = 3 ]; then desktop="$desktop-smooth"; fi
+          for source in "$desktop" "reel${PROJECT}-mobile"; do
+            [ -s "$source.mp4" ] || continue
+            ffmpeg -hide_banner -loglevel error -y -i "$source.mp4" -vf 'setpts=1.92*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir' -an -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -movflags +faststart "$source-calm.mp4"
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate -of csv=p=0 "$source-calm.mp4")" = '30/1'
+          done
+      - name: Publish slower videos
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dennis/reel${PROJECT}*-calm.mp4
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish calm 30fps portfolio previews $PROJECT"
+          for attempt in 1 2 3 4 5 6 7 8; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 2))
+          done
+          exit 1

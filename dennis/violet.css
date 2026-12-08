@@ -125,7 +125,7 @@ main>footer{padding-bottom:115px!important}
 @media(prefers-reduced-motion:reduce){.reels .vx-reel-preview>video{display:none}}
 
 /* Continuous, gapless banner travel, independent of page scrolling. */
-.reels>.vx-reel-track{margin-left:0;gap:12px;animation:vx-reel-loop 64s linear infinite;animation-play-state:paused;transform:translate3d(calc(-1 * var(--vx-cycle)),0,0)}
+.reels>.vx-reel-track{margin-left:0;gap:12px;animation:vx-reel-loop 112s linear infinite;animation-play-state:paused;transform:translate3d(calc(-1 * var(--vx-cycle)),0,0)}
 .reels>.vx-reel-track:first-child{animation-direction:normal}
 .reels>.vx-reel-track:last-child{animation-direction:reverse}
 .reels.vx-reels-active>.vx-reel-track,.reels.vx-reels-active:hover>.vx-reel-track{animation-play-state:running}
