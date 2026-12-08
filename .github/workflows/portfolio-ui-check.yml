@@ -31,8 +31,11 @@ jobs:
             await page.goto('http://127.0.0.1:8765/dennis/',{waitUntil:'domcontentloaded'});
             await page.locator('#features').waitFor({timeout:15000});
             assert.equal(await page.locator('.vx-card').count(),2);
-            assert.equal(await page.locator('#projects .card').count(),6);
+            assert.equal(await page.locator('#projects .card').count(),7);
             assert.equal(await page.locator('.vx-project-filter button').count(),2);
+            assert.equal(await page.locator('#projects .card').last().locator('h3').textContent(),'Unveiled Virtual Store');
+            assert.equal(await page.locator('#projects .card').last().locator('.collage img').count(),2);
+            assert.match(await page.locator('#projects .card').last().locator('.collage').getAttribute('href'),/UNVEILED-VIRTUAL-STORE\/#fragrance-room/);
             assert.ok(await page.evaluate(()=>Boolean(document.querySelector('#features').compareDocumentPosition(document.querySelector('#projects')) & Node.DOCUMENT_POSITION_FOLLOWING)));
             await page.locator('.vx-project-filter button').nth(1).click();
             await page.locator('.vx-project-empty').waitFor();
@@ -40,7 +43,7 @@ jobs:
             assert.equal(await page.locator('html').getAttribute('lang'),'en-IE');
             await page.locator('.vx-project-filter button').first().click();
             await page.locator('#projects .card').first().waitFor();
-            assert.equal(await page.locator('#projects .card').count(),6);
+            assert.equal(await page.locator('#projects .card').count(),7);
             await page.locator('.vx-language-top button').nth(1).click();
             assert.equal(await page.locator('html').getAttribute('lang'),'pl');
             assert.equal(await page.locator('#features .vx-card h3').first().textContent(),'Projektowanie mobile-first');
