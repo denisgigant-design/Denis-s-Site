@@ -1,0 +1,34 @@
+name: Repair car detailing portfolio walkthrough
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/car-reel-repair.yml'
+      - 'scripts/capture-car-reel.mjs'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright sharp
+      - run: npx playwright install --with-deps chrome
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node scripts/capture-car-reel.mjs
+      - name: Publish verified 30fps car walkthrough
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dennis/reel1.mp4
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish smooth car detailing reel from original film and live website UI'
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 2))
+          done
+          exit 1
