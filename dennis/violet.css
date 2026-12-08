@@ -45,11 +45,6 @@ main #price{position:relative;isolation:isolate;overflow:hidden;color:#f5efff;ba
 #price article{color:#0c0c0c}
 #price article.text-white{color:#fff}
 
-/* Liffey One: preserve both complete responsive website screenshots at every width. */
-#projects .liffey-collage{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);grid-template-rows:auto;gap:clamp(8px,2vw,24px);align-items:center;justify-items:center}
-#projects .liffey-collage img:first-child,#projects .liffey-collage img:last-child{display:block;grid-area:auto;min-width:0;width:100%;height:auto;max-width:100%;max-height:68svh;object-fit:contain;object-position:center;border-radius:clamp(7px,1.3vw,18px)}
-@media(max-width:639px){#projects .liffey-collage{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:8px}#projects .liffey-collage img:first-child,#projects .liffey-collage img:last-child{max-height:none}}
-
 /* Animated feature cards and global contact/locale controls. */
 .vx-features{position:relative;max-width:1260px;margin:0 auto;padding:clamp(50px,8vw,110px) clamp(20px,5vw,70px) 65px;color:#f8f5fc}
 .vx-heading{max-width:780px;margin-bottom:clamp(26px,4vw,48px)}
