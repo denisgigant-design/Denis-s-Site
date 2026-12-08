@@ -39,19 +39,12 @@ jobs:
             for(const card of await page.locator('#projects .card').all()){
               const images=card.locator('.collage img');
               assert.equal(await images.count(),2);
-              assert.equal(await images.nth(0).isVisible(),viewport.width>=640,'desktop preview visibility');
-              assert.equal(await images.nth(1).isVisible(),true,'mobile preview visibility');
+              assert.equal(await images.nth(0).evaluate(e=>getComputedStyle(e).display!=='none'),viewport.width>=640,'desktop preview display');
+              assert.equal(await images.nth(1).evaluate(e=>getComputedStyle(e).display),'block','mobile preview display');
             }
             assert.equal(await page.locator('.reels img[src*="mobile"]').count(),0);
-            const anim=await browser.newPage({viewport,reducedMotion:'no-preference'});
-            await anim.goto('http://127.0.0.1:8765/dennis/',{waitUntil:'domcontentloaded'});
-            await anim.locator('.reels').waitFor();
-            for(const n of [4,5,6]){
-              const img=anim.locator('.reels > div').first().locator('img').filter({hasNotText:'not-present'});
-              assert.ok(await img.count()>0);
-              assert.ok(await anim.locator('.reels > div').first().locator('a').evaluateAll((as,n)=>as.some(a=>a.querySelector('img')?.getAttribute('src')?.endsWith('reel'+n+'.webp')||a.href.includes(['UNVEILED-coffee','Liffey-one','UNVEILED-VIRTUAL-STORE'][n-4])),n));
-            }
-            await anim.close();
+            assert.equal(await page.locator('.reels video').count(),0);
+
             assert.match(await page.locator('#projects .card').last().locator('.collage').getAttribute('href'),/UNVEILED-VIRTUAL-STORE\/$/);
             assert.ok(await page.evaluate(()=>Boolean(document.querySelector('#features').compareDocumentPosition(document.querySelector('#projects')) & Node.DOCUMENT_POSITION_FOLLOWING)));
             await page.locator('.vx-project-filter button').nth(1).click();

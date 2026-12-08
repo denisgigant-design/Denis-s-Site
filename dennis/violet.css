@@ -113,3 +113,13 @@ main>footer{padding-bottom:115px!important}
 .vx-project-empty p{color:#b4adbd;font-size:16px}
 .vx-project-empty button{color:#d1b3ff;border:1px solid #9d78d966;border-radius:100px;padding:9px 18px;margin-top:8px;cursor:pointer}
 @media(max-width:639px){.vx-language-top{margin:8px 20px 0}.vx-language-top button{padding:3px 9px}.hero .vx-language-top+nav{padding-top:8px}.vx-project-filter-wrap{gap:9px;flex-direction:column}.vx-project-filter button{padding:8px 12px}.vx-project-panel{padding-top:34px}}
+
+/* Desktop-only moving banners: video replaces sparse animated WebP frames. */
+.reels .vx-reel-preview{position:relative;display:block;width:420px;height:270px;overflow:hidden;border-radius:16px;background:#100e15;isolation:isolate}
+.reels .vx-reel-preview>img,.reels .vx-reel-preview>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit}
+.reels .vx-reel-preview>video{opacity:0;pointer-events:none;transition:opacity .15s linear}
+.reels .vx-reel-preview>video.vx-reel-playing{opacity:1}
+#projects .collage{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);grid-template-rows:auto;align-items:center;gap:clamp(8px,2vw,24px)}
+#projects .collage img,#projects .collage img:last-child{display:block;grid-area:auto;width:100%;height:auto;min-width:0;max-height:58svh;object-fit:contain;border-radius:clamp(8px,1.3vw,18px)}
+@media(max-width:639px){#projects .collage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0}#projects .collage img:first-child{display:none}#projects .collage img:last-child{width:auto;height:auto;max-width:100%;max-height:min(58svh,510px);justify-self:center;grid-area:auto}}
+@media(prefers-reduced-motion:reduce){.reels .vx-reel-preview>video{display:none}}
