@@ -1,0 +1,40 @@
+name: Repair both perfume showroom walkthroughs
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/perfume-reel-repair.yml'
+      - 'scripts/capture-perfume-reel.mjs'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [0, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright sharp
+      - run: npx playwright install --with-deps chrome
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node scripts/capture-perfume-reel.mjs ${{ matrix.project }}
+      - name: Publish verified 30fps perfume walkthrough
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "dennis/reel${PROJECT}-smooth.mp4"
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish frame-stepped 30fps perfume reel $PROJECT"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 2))
+          done
+          exit 1
