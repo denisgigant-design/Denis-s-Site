@@ -39,11 +39,12 @@ jobs:
             for(const card of await page.locator('#projects .card').all()){
               const images=card.locator('.collage img');
               assert.equal(await images.count(),2);
-              assert.equal(await images.nth(0).evaluate(e=>getComputedStyle(e).display!=='none'),viewport.width>=640,'desktop preview display');
+              assert.equal(await images.nth(0).evaluate(e=>getComputedStyle(e.parentElement).display!=='none'),viewport.width>=640,'desktop preview display');
               assert.equal(await images.nth(1).evaluate(e=>getComputedStyle(e).display),'block','mobile preview display');
             }
             assert.equal(await page.locator('.reels img[src*="mobile"]').count(),0);
             assert.equal(await page.locator('.reels video').count(),0);
+            assert.equal(await page.locator('#projects .collage video').count(),0);
 
             assert.match(await page.locator('#projects .card').last().locator('.collage').getAttribute('href'),/UNVEILED-VIRTUAL-STORE\/$/);
             assert.ok(await page.evaluate(()=>Boolean(document.querySelector('#features').compareDocumentPosition(document.querySelector('#projects')) & Node.DOCUMENT_POSITION_FOLLOWING)));
@@ -68,5 +69,19 @@ jobs:
             assert.ok(await page.locator('.vx-card').first().isVisible());
             await page.close();
           }
+          const live=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+          await live.goto('http://127.0.0.1:8765/dennis/',{waitUntil:'domcontentloaded'});
+          await live.locator('.reels').scrollIntoViewIfNeeded();
+          const track=live.locator('.vx-reel-track').first();
+          await live.waitForFunction(()=>getComputedStyle(document.querySelector('.vx-reel-track')).animationPlayState==='running');
+          const before=await track.evaluate(e=>getComputedStyle(e).transform);
+          await live.waitForTimeout(600);
+          assert.notEqual(await track.evaluate(e=>getComputedStyle(e).transform),before,'banner moves without scrolling');
+          await live.locator('#projects .card').first().scrollIntoViewIfNeeded();
+          const video=live.locator('#projects .card').first().locator('.vx-desktop-preview video');
+          await video.waitFor({state:'attached'});
+          assert.match(await video.getAttribute('src'),/reel0-smooth\.mp4/);
+          await live.waitForFunction(()=>{const v=document.querySelector('#projects .card .vx-desktop-preview video');return v&&v.currentTime>0&&!v.paused},{},{timeout:20000});
+          await live.close();
           await browser.close();
           JS

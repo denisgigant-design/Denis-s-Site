@@ -123,3 +123,18 @@ main>footer{padding-bottom:115px!important}
 #projects .collage img,#projects .collage img:last-child{display:block;grid-area:auto;width:100%;height:auto;min-width:0;max-height:58svh;object-fit:contain;border-radius:clamp(8px,1.3vw,18px)}
 @media(max-width:639px){#projects .collage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0}#projects .collage img:first-child{display:none}#projects .collage img:last-child{width:auto;height:auto;max-width:100%;max-height:min(58svh,510px);justify-self:center;grid-area:auto}}
 @media(prefers-reduced-motion:reduce){.reels .vx-reel-preview>video{display:none}}
+
+/* Continuous, gapless banner travel, independent of page scrolling. */
+.reels>.vx-reel-track{margin-left:0;gap:12px;animation:vx-reel-loop 64s linear infinite;animation-play-state:paused;transform:translate3d(calc(-1 * var(--vx-cycle)),0,0)}
+.reels>.vx-reel-track:first-child{animation-direction:normal}
+.reels>.vx-reel-track:last-child{animation-direction:reverse}
+.reels.vx-reels-active>.vx-reel-track,.reels.vx-reels-active:hover>.vx-reel-track{animation-play-state:running}
+@keyframes vx-reel-loop{from{transform:translate3d(calc(-1 * var(--vx-cycle)),0,0)}to{transform:translate3d(calc(-2 * var(--vx-cycle)),0,0)}}
+#projects .collage .vx-card-preview{position:relative;display:block;min-width:0;width:100%;height:auto;overflow:hidden;border-radius:clamp(8px,1.3vw,18px);isolation:isolate;background:#100e15;justify-self:center}
+#projects .collage .vx-desktop-preview{aspect-ratio:16/10;max-width:92.8svh;max-height:58svh}
+#projects .collage .vx-mobile-preview{aspect-ratio:390/844;max-width:26.8svh;max-height:58svh}
+#projects .collage .vx-card-preview>img,#projects .collage .vx-card-preview>video{position:absolute;inset:0;display:block;grid-area:auto;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:inherit}
+#projects .collage .vx-card-preview>video{opacity:0;pointer-events:none;transition:opacity .15s linear}
+#projects .collage .vx-card-preview>video.vx-reel-playing{opacity:1}
+@media(max-width:639px){#projects .collage .vx-desktop-preview{display:none}#projects .collage .vx-mobile-preview{max-height:min(58svh,510px);max-width:min(26.8svh,235px)}}
+@media(prefers-reduced-motion:reduce){.reels>.vx-reel-track{animation:none!important;transform:none!important}#projects .collage .vx-card-preview>video{display:none}}
