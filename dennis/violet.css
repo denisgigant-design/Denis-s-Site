@@ -138,3 +138,9 @@ main>footer{padding-bottom:115px!important}
 #projects .collage .vx-card-preview>video.vx-reel-playing{opacity:1}
 @media(max-width:639px){#projects .collage .vx-desktop-preview{display:none}#projects .collage .vx-mobile-preview{max-height:min(58svh,510px);max-width:min(26.8svh,235px)}}
 @media(prefers-reduced-motion:reduce){.reels>.vx-reel-track{animation:none!important;transform:none!important}#projects .collage .vx-card-preview>video{display:none}}
+
+/* Every recorded preview preserves the original device aspect ratio. */
+.reels .vx-reel-preview{width:420px;height:236.25px;aspect-ratio:16/9}
+#projects .collage .vx-desktop-preview{aspect-ratio:16/9;max-width:103.11svh}
+#projects .collage .vx-mobile-preview{aspect-ratio:9/16;max-width:32.625svh}
+@media(max-width:639px){#projects .collage .vx-mobile-preview{max-width:min(32.625svh,290px)}}
