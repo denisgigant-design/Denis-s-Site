@@ -1,0 +1,44 @@
+name: Capture new portfolio previews
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dennis/assets/index-BuQyFqCx.js'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-preview-capture
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Capture actual desktop and phone websites
+        run: node scripts/capture-new-previews.cjs
+      - name: Commit screenshots and videos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dennis/vesper-*.webp dennis/kairos-*.webp dennis/inspired-revamp-*.webp dennis/reel7*-calm.mp4 dennis/reel8*-calm.mp4 dennis/reel9*-calm.mp4
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Capture live desktop and mobile portfolio previews"
+          git pull --rebase origin main
+          git push origin main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-portfolio-previews
+          path: |
+            dennis/vesper-*.webp
+            dennis/kairos-*.webp
+            dennis/inspired-revamp-*.webp
+            dennis/reel7*-calm.mp4
+            dennis/reel8*-calm.mp4
+            dennis/reel9*-calm.mp4
