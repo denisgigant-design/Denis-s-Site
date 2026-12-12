@@ -1,4 +1,4 @@
-name: Capture new portfolio previews
+name: Capture all ten portfolio websites
 on:
   push:
     branches: [main]
@@ -10,15 +10,16 @@ permissions:
   contents: write
 concurrency:
   group: portfolio-preview-capture
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
       fail-fast: false
+      max-parallel: 10
       matrix:
-        project: [vesper, kairos, inspired-revamp]
+        project: [unveiled-finest, gg-auto-detail, maliks-barbers, inspired-original, unveiled-coffee, liffey-one, unveiled-store, vesper, kairos, inspired-revamp]
         device: [desktop, mobile]
     steps:
       - uses: actions/checkout@v4
@@ -42,31 +43,40 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ matrix.project }}-${{ matrix.device }}
-          path: |
-            dennis/${{ matrix.project }}-${{ matrix.device }}.webp
-            dennis/reel7*-calm.mp4
-            dennis/reel8*-calm.mp4
-            dennis/reel9*-calm.mp4
+          path: dennis/previews/${{ matrix.project }}/
           if-no-files-found: error
   publish:
     needs: capture
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: preview-*
-          merge-multiple: true
-          path: dennis
-      - name: Publish all verified captures
+          path: captures
+      - name: Publish verified captures, including partial successes
         run: |
-          for f in vesper-desktop.webp vesper-mobile.webp kairos-desktop.webp kairos-mobile.webp inspired-revamp-desktop.webp inspired-revamp-mobile.webp reel7-calm.mp4 reel7-mobile-calm.mp4 reel8-calm.mp4 reel8-mobile-calm.mp4 reel9-calm.mp4 reel9-mobile-calm.mp4; do
-            test -s "dennis/$f" || exit 1
+          count=0
+          for p in unveiled-finest gg-auto-detail maliks-barbers inspired-original unveiled-coffee liffey-one unveiled-store vesper kairos inspired-revamp; do
+            mkdir -p "dennis/previews/$p"
+            for d in desktop mobile; do
+              src="captures/preview-$p-$d"
+              if test -s "$src/$d.webp" && test -s "$src/$d.mp4"; then
+                cp "$src/$d.webp" "$src/$d.mp4" "dennis/previews/$p/"
+                count=$((count+1))
+              else
+                echo "::warning::Missing verified $p $d capture"
+              fi
+            done
           done
+          test "$count" -gt 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dennis/vesper-*.webp dennis/kairos-*.webp dennis/inspired-revamp-*.webp dennis/reel7*-calm.mp4 dennis/reel8*-calm.mp4 dennis/reel9*-calm.mp4
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish six real screenshots and six verified 30fps feature walkthroughs"
-          git pull --rebase origin main
-          git push origin main
+          git add dennis/previews/
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish $count verified 30fps desktop and mobile portfolio captures"
+            git pull --rebase origin main
+            git push origin main
+          fi
+          test "$count" -eq 20
