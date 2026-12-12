@@ -144,3 +144,11 @@ main>footer{padding-bottom:115px!important}
 #projects .collage .vx-desktop-preview{aspect-ratio:16/9;max-width:103.11svh}
 #projects .collage .vx-mobile-preview{aspect-ratio:9/16;max-width:32.625svh}
 @media(max-width:639px){#projects .collage .vx-mobile-preview{max-width:min(32.625svh,290px)}}
+
+/* GG Auto Detail desktop was captured with 87px of Chrome at 1600×900.
+   Show its central 1440×810 viewport from x=80,y=88 in either 16:9 player.
+   The clean portrait reel and stills keep their original framing. */
+:is(.vx-reel-preview,.vx-desktop-preview) > video[src*="/gg-auto-detail/desktop.mp4"] {
+  transform: translateY(-5.308642%) scale(1.111111);
+  transform-origin: center;
+}
