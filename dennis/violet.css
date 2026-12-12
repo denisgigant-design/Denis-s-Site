@@ -147,8 +147,8 @@ main>footer{padding-bottom:115px!important}
 
 /* GG Auto Detail desktop was captured with 87px of Chrome at 1600×900.
    Show its central 1440×810 viewport from x=80,y=88 in either 16:9 player.
-   The clean portrait reel and stills keep their original framing. */
-:is(.vx-reel-preview,.vx-desktop-preview) > video[src*="/gg-auto-detail/desktop.mp4"] {
+   Its browser-captured desktop still uses the same frame; leave portrait untouched. */
+:is(.vx-reel-preview,.vx-desktop-preview) > :is(video[src*="/gg-auto-detail/desktop.mp4"],img[src*="/gg-auto-detail/desktop.webp"]) {
   transform: translateY(-5.308642%) scale(1.111111);
   transform-origin: center;
 }
