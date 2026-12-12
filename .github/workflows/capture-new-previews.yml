@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'dennis/assets/index-BuQyFqCx.js'
+      - 'scripts/capture-new-previews.cjs'
+      - '.github/workflows/capture-new-previews.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,31 +15,58 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [vesper, kairos, inspired-revamp]
+        device: [desktop, mobile]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - name: Capture actual desktop and phone websites
-        run: node scripts/capture-new-previews.cjs
-      - name: Commit screenshots and videos
+      - name: Install recorder and browser
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb xauth
+          ffmpeg -version
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Record actual interactive website at 30fps
+        env:
+          PROJECT: ${{ matrix.project }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          if [ "$DEVICE" = mobile ]; then SIZE=450x800; else SIZE=1600x900; fi
+          xvfb-run -a -s "-screen 0 ${SIZE}x24 -ac" node scripts/capture-new-previews.cjs "$PROJECT" "$DEVICE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.project }}-${{ matrix.device }}
+          path: |
+            dennis/${{ matrix.project }}-${{ matrix.device }}.webp
+            dennis/reel7*-calm.mp4
+            dennis/reel8*-calm.mp4
+            dennis/reel9*-calm.mp4
+          if-no-files-found: error
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preview-*
+          merge-multiple: true
+          path: dennis
+      - name: Publish all verified captures
+        run: |
+          for f in vesper-desktop.webp vesper-mobile.webp kairos-desktop.webp kairos-mobile.webp inspired-revamp-desktop.webp inspired-revamp-mobile.webp reel7-calm.mp4 reel7-mobile-calm.mp4 reel8-calm.mp4 reel8-mobile-calm.mp4 reel9-calm.mp4 reel9-mobile-calm.mp4; do
+            test -s "dennis/$f" || exit 1
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dennis/vesper-*.webp dennis/kairos-*.webp dennis/inspired-revamp-*.webp dennis/reel7*-calm.mp4 dennis/reel8*-calm.mp4 dennis/reel9*-calm.mp4
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Capture live desktop and mobile portfolio previews"
+          git commit -m "Publish six real screenshots and six verified 30fps feature walkthroughs"
           git pull --rebase origin main
           git push origin main
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: new-portfolio-previews
-          path: |
-            dennis/vesper-*.webp
-            dennis/kairos-*.webp
-            dennis/inspired-revamp-*.webp
-            dennis/reel7*-calm.mp4
-            dennis/reel8*-calm.mp4
-            dennis/reel9*-calm.mp4
