@@ -1,0 +1,53 @@
+name: Recover GG Auto Detail desktop preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-gg-desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install capture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb xauth
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture desktop with screen-grab fallback
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/capture-new-previews.cjs')
+          s=p.read_text()
+          old='await page.screenshot({path:png});'
+          new="""try { await page.screenshot({path:png,timeout:12000}); }
+          catch(e) { console.warn('Browser screenshot failed; using X11 display capture'); ff(['-f','x11grab','-draw_mouse','0','-video_size',w+'x'+h,'-i',process.env.DISPLAY+'+0,0','-frames:v','1','-threads','1',png]); }"""
+          assert old in s
+          p.write_text(s.replace(old,new))
+          PY
+          xvfb-run -a -s "-screen 0 1600x900x24 -ac" node scripts/capture-new-previews.cjs gg-auto-detail desktop
+      - name: Publish only missing preview
+        run: |
+          test -s dennis/previews/gg-auto-detail/desktop.webp
+          test -s dennis/previews/gg-auto-detail/desktop.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,avg_frame_rate -of json dennis/previews/gg-auto-detail/desktop.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dennis/previews/gg-auto-detail/desktop.webp dennis/previews/gg-auto-detail/desktop.mp4
+          git commit -m "Publish missing GG Auto Detail 16:9 desktop recording and screenshot"
+          git restore scripts/capture-new-previews.cjs
+          git pull --rebase origin main
+          git push origin main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gg-auto-detail-desktop
+          path: dennis/previews/gg-auto-detail/desktop.*
