@@ -125,11 +125,11 @@ main>footer{padding-bottom:115px!important}
 @media(prefers-reduced-motion:reduce){.reels .vx-reel-preview>video{display:none}}
 
 /* Continuous, gapless banner travel, independent of page scrolling. */
-.reels>.vx-reel-track{margin-left:0;gap:12px;animation:vx-reel-loop 112s linear infinite;animation-play-state:paused;transform:translate3d(calc(-1 * var(--vx-cycle)),0,0)}
+.reels>.vx-reel-track{margin-left:0;gap:12px;animation:vx-reel-loop 112s linear infinite;animation-play-state:paused;transform:translate3d(calc(-100% / 3),0,0)}
 .reels>.vx-reel-track:first-child{animation-direction:normal}
 .reels>.vx-reel-track:last-child{animation-direction:reverse}
 .reels.vx-reels-active>.vx-reel-track,.reels.vx-reels-active:hover>.vx-reel-track{animation-play-state:running}
-@keyframes vx-reel-loop{from{transform:translate3d(calc(-1 * var(--vx-cycle)),0,0)}to{transform:translate3d(calc(-2 * var(--vx-cycle)),0,0)}}
+@keyframes vx-reel-loop{from{transform:translate3d(calc(-100% / 3),0,0)}to{transform:translate3d(calc(-200% / 3),0,0)}}
 #projects .collage .vx-card-preview{position:relative;display:block;min-width:0;width:100%;height:auto;overflow:hidden;border-radius:clamp(8px,1.3vw,18px);isolation:isolate;background:#100e15;justify-self:center}
 #projects .collage .vx-desktop-preview{aspect-ratio:16/10;max-width:92.8svh;max-height:58svh}
 #projects .collage .vx-mobile-preview{aspect-ratio:390/844;max-width:26.8svh;max-height:58svh}
@@ -145,10 +145,9 @@ main>footer{padding-bottom:115px!important}
 #projects .collage .vx-mobile-preview{aspect-ratio:9/16;max-width:32.625svh}
 @media(max-width:639px){#projects .collage .vx-mobile-preview{max-width:min(32.625svh,290px)}}
 
-/* GG Auto Detail desktop was captured with 87px of Chrome at 1600×900.
-   Show its central 1440×810 viewport from x=80,y=88 in either 16:9 player.
-   Its browser-captured desktop still uses the same frame; leave portrait untouched. */
-:is(.vx-reel-preview,.vx-desktop-preview) > :is(video[src*="/gg-auto-detail/desktop.mp4"],img[src*="/gg-auto-detail/desktop.webp"]) {
-  transform: translateY(-5.308642%) scale(1.111111);
-  transform-origin: center;
-}
+
+/* One cycle spans one third of the padded track. Four pitches fill
+   an ultrawide screen, leaving room before the shortest row repeats. */
+.reels>.vx-reel-track{padding-right:12px;box-sizing:content-box}
+.reels>.vx-reel-track>a{width:max(420px,25vw)}
+.reels .vx-reel-preview{width:100%;height:auto;aspect-ratio:16/9}
